@@ -21,11 +21,25 @@
 <p align="center">
   <a href="https://github.com/Amanthakeshan2000/floattube/releases/latest"><img src="https://img.shields.io/github/v/release/Amanthakeshan2000/floattube?label=latest%20release" alt="Latest release" /></a>
   <a href="https://github.com/Amanthakeshan2000/floattube/releases"><img src="https://img.shields.io/github/downloads/Amanthakeshan2000/floattube/total?label=downloads" alt="Total downloads" /></a>
+  <img src="https://img.shields.io/badge/%E2%9C%A6%20Premium--style-Ad--free%20playback-E8B400?labelColor=222222" alt="Premium-style ad-free playback" />
   <img src="https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-blue" alt="Windows 10 and 11" />
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green" alt="MIT license" /></a>
 </p>
 
 ---
+
+## ✦ Premium-style experience
+
+FloatTube gives you a **YouTube Premium–style** viewing experience on your desktop, free:
+
+| | |
+|---|---|
+| 🚫 **No video ads** | Ads before and during videos are removed before they load. Any ad that slips through is skipped automatically. |
+| 🧹 **Clean pages** | No banner, feed, sidebar or overlay ads, and no "ad blockers are not allowed" popups. |
+| 🎧 **Background play** | Keeps playing when the player is minimized or hidden (`Ctrl+Shift+Y`). |
+| 🪟 **Picture-in-picture, always** | A floating, always-on-top player above any app, at any size. |
+
+> FloatTube is **not** YouTube Premium and is not affiliated with YouTube or Google. Premium's account features, such as offline downloads and YouTube Music Premium, aren't included. If you enjoy creators' work, consider supporting them or subscribing to [YouTube Premium](https://www.youtube.com/premium).
 
 ## Download
 

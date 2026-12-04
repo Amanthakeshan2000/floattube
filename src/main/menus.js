@@ -54,6 +54,33 @@ function buildMainMenu(ctx, { includeVisibility = false } = {}) {
       click: () => player.setAspectLock(!s.aspectLock),
     },
     {
+      label: 'Block ads',
+      type: 'checkbox',
+      checked: s.adBlock,
+      click: async (item) => {
+        player.store.set('adBlock', item.checked);
+        await ctx.adblock.setEnabled(item.checked).catch((err) => console.error('[adblock]', err));
+        player.reload(); // apply to the current page
+      },
+    },
+    {
+      label: 'Fullscreen button',
+      submenu: [
+        {
+          label: 'Fills the player window',
+          type: 'radio',
+          checked: s.fullscreenMode === 'window',
+          click: () => player.setFullscreenMode('window'),
+        },
+        {
+          label: 'Fills the entire screen',
+          type: 'radio',
+          checked: s.fullscreenMode === 'screen',
+          click: () => player.setFullscreenMode('screen'),
+        },
+      ],
+    },
+    {
       label: 'Opacity',
       submenu: [
         ...[100, 90, 80, 70, 60, 50, 40].map((pct) => ({

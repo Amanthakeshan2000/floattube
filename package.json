@@ -1,7 +1,7 @@
 {
   "name": "floattube",
   "productName": "FloatTube",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "A frameless, always-on-top, resizable mini YouTube player for Windows.",
   "main": "src/main/main.js",
   "author": "FloatTube contributors",
@@ -82,5 +82,8 @@
     "portable": {
       "artifactName": "FloatTube-Portable-${version}.exe"
     }
+  },
+  "dependencies": {
+    "@ghostery/adblocker-electron": "^2.20.3"
   }
 }

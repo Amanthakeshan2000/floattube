@@ -24,6 +24,8 @@ const DEFAULTS = Object.freeze({
   restoreLastPage: false,
   lastUrl: null,
   zoomFactor: 1,
+  fullscreenMode: 'window', // 'window' = video fills the player window, 'screen' = whole monitor
+  adBlock: true,
 });
 
 const isNum = (v) => typeof v === 'number' && Number.isFinite(v);
@@ -42,6 +44,8 @@ const VALIDATORS = {
   restoreLastPage: isBool,
   lastUrl: (v) => v === null || (typeof v === 'string' && v.length < 4096),
   zoomFactor: (v) => isNum(v),
+  fullscreenMode: (v) => v === 'window' || v === 'screen',
+  adBlock: isBool,
 };
 
 const NORMALIZERS = {

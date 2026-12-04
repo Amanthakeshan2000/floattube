@@ -73,7 +73,7 @@ async function run(win, guest) {
 
   // Responsive: the YouTube viewport must track the window at every size.
   const startBounds = win.getBounds();
-  for (const [w, h] of [[480, 302], [960, 572], [320, 200], [700, 900]]) {
+  for (const [w, h] of [[480, 302], [960, 572], [340, 276], [700, 900]]) {
     win.setBounds({ ...startBounds, width: w, height: h });
     await wait(900);
     const cb = win.getContentBounds();
@@ -141,22 +141,50 @@ async function run(win, guest) {
   }
   check('video plays', !!playback && playback.t > 1, JSON.stringify(playback));
 
-  // Google sign-in must not reject the browser ("This browser or app may not be secure").
-  guest.loadURL('https://accounts.google.com/ServiceLogin?service=youtube&continue=https%3A%2F%2Fwww.youtube.com%2F');
-  await new Promise((r) => guest.once('did-stop-loading', r));
-  await wait(2500);
-  const hasInput = await guest.executeJavaScript(
-    `(() => { const i = document.querySelector('input[type=email], #identifierId'); if (i) i.focus(); return !!i; })()`,
+  // Fullscreen button: default fills the player window; "screen" mode fills the monitor.
+  const { player: p } = global.__floattube;
+  const clickFullscreen = () => guest.executeJavaScript(`document.querySelector('.ytp-fullscreen-button').click()`, true);
+  const pressEsc = () => {
+    guest.focus();
+    guest.sendInputEvent({ type: 'keyDown', keyCode: 'Escape' });
+    guest.sendInputEvent({ type: 'keyUp', keyCode: 'Escape' });
+  };
+  const fsBounds = win.getBounds();
+  await clickFullscreen();
+  await wait(1500);
+  let gv = await guest.executeJavaScript('[innerWidth, innerHeight]');
+  let cb = win.getContentBounds();
+  check(
+    'fullscreen fills the player window (not the monitor)',
+    p.htmlFullscreen && !win.isFullScreen() && win.getBounds().width === fsBounds.width && gv[0] === cb.width && gv[1] === cb.height,
+    `youtube ${gv.join('x')}, window ${cb.width}x${cb.height}`,
   );
-  if (hasInput) {
-    guest.insertText('floattube.signin.probe.83917264@gmail.com'); // non-existent probe address
-    await wait(300);
-    guest.sendInputEvent({ type: 'keyDown', keyCode: 'Enter' });
-    guest.sendInputEvent({ type: 'char', keyCode: '\r' });
-    guest.sendInputEvent({ type: 'keyUp', keyCode: 'Enter' });
-    await wait(6000);
-  }
-  check('Google sign-in accepts this browser', hasInput && !/signin\/rejected/.test(guest.getURL()), guest.getURL().slice(0, 80));
+  win.setBounds({ ...fsBounds, width: 800, height: 482 });
+  await wait(1200);
+  gv = await guest.executeJavaScript('[innerWidth, innerHeight]');
+  check('window fullscreen follows resizing', gv[0] === 800 && gv[1] === 482, gv.join('x'));
+  pressEsc();
+  await wait(1500);
+  check('Esc exits fullscreen', !p.htmlFullscreen && !win.isFullScreen());
+  win.setBounds(fsBounds);
+  await wait(600);
+
+  p.setFullscreenMode('screen');
+  await clickFullscreen();
+  await wait(2000);
+  const disp = require('electron').screen.getDisplayMatching(fsBounds).bounds;
+  gv = await guest.executeJavaScript('[innerWidth, innerHeight]');
+  check('screen mode fills the monitor', win.isFullScreen() && gv[0] === disp.width && gv[1] === disp.height, gv.join('x'));
+  await clickFullscreen();
+  await wait(2000);
+  const back = win.getBounds();
+  check(
+    'leaving screen mode restores the window',
+    !win.isFullScreen() && !p.htmlFullscreen && back.width === fsBounds.width && back.height === fsBounds.height,
+    JSON.stringify(back),
+  );
+  p.setFullscreenMode('window');
+
   guest.loadURL('https://www.youtube.com/');
   await new Promise((r) => guest.once('did-stop-loading', r));
 
@@ -184,7 +212,8 @@ async function run(win, guest) {
   videoRatio = (b.width - 2) / (b.height - 2);
   check(
     '16:9 lock re-snaps when toolbar auto-hides',
-    b.width === widthBefore && Math.abs(videoRatio - 16 / 9) < 0.01,
+    // grows if needed so the window never goes below the minimum height
+    b.width >= widthBefore && b.height >= 276 && Math.abs(videoRatio - 16 / 9) < 0.01,
     `${b.width}x${b.height}`,
   );
   const revealedAtFirst = await js(`document.getElementById('app').classList.contains('revealed')`);

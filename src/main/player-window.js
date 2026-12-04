@@ -37,6 +37,9 @@ class PlayerWindow {
     this.opacityPreviewUntil = 0;
     this.hoverTimer = null;
 
+    this.htmlFullscreen = false; // video is fullscreen (in window or on screen)
+    this.osFullscreenByVideo = false; // we made the window OS-fullscreen for the video
+
     this.boundsSaveTimer = null;
     this.crashTimes = [];
     this.stateQueued = false;
@@ -73,6 +76,8 @@ class PlayerWindow {
         webviewTag: true,
         spellcheck: false,
         backgroundThrottling: false,
+        // Video fullscreen fills the window instead of resizing it (see fullscreenMode).
+        disableHtmlFullscreenWindowResize: true,
       },
     });
 
@@ -103,8 +108,30 @@ class PlayerWindow {
 
     win.on('will-resize', (event, newBounds) => this.enforceAspect(event, newBounds));
 
+    // --- Video fullscreen (YouTube's fullscreen button, "f" key, double-click) ---
+    // `disableHtmlFullscreenWindowResize` makes the video fill the window at its
+    // current size by default. In "screen" mode we take the window OS-fullscreen
+    // ourselves, and undo that on exit.
+    win.on('enter-html-full-screen', () => {
+      if (this.htmlFullscreen) return; // Electron may emit this twice
+      this.htmlFullscreen = true;
+      this.setToolbarRevealed(false);
+      if (this.store.get('fullscreenMode') === 'screen') this.enterOsFullscreenForVideo();
+      this.emitState();
+    });
+    win.on('leave-html-full-screen', () => {
+      if (!this.htmlFullscreen) return;
+      this.htmlFullscreen = false;
+      this.leaveOsFullscreenForVideo();
+      this.emitState();
+    });
     win.on('enter-full-screen', () => this.emitState());
     win.on('leave-full-screen', () => {
+      // Left OS fullscreen some other way (e.g. Win+↓) while the video was fullscreen → exit both.
+      if (this.osFullscreenByVideo) {
+        this.osFullscreenByVideo = false;
+        if (this.htmlFullscreen) this.exitVideoFullscreen();
+      }
       reassertTop();
       this.emitState();
     });
@@ -321,6 +348,40 @@ class PlayerWindow {
     this.emitState();
   }
 
+  /** 'window' = fullscreen video fills the player window; 'screen' = the whole monitor. */
+  setFullscreenMode(mode) {
+    if (!this.store.set('fullscreenMode', mode)) return;
+    // Apply immediately if a video is fullscreen right now.
+    if (this.htmlFullscreen) {
+      if (mode === 'screen') this.enterOsFullscreenForVideo();
+      else this.leaveOsFullscreenForVideo();
+    }
+    this.emitState();
+  }
+
+  enterOsFullscreenForVideo() {
+    if (!this.isAlive() || this.win.isFullScreen()) return;
+    this.osFullscreenByVideo = true;
+    this.win.setFullScreen(true);
+  }
+
+  leaveOsFullscreenForVideo() {
+    if (!this.osFullscreenByVideo) return;
+    this.osFullscreenByVideo = false;
+    if (this.isAlive() && this.win.isFullScreen()) this.win.setFullScreen(false);
+  }
+
+  /** Asks the page to leave fullscreen (same as pressing Esc). */
+  exitVideoFullscreen() {
+    const js = 'document.fullscreenElement ? document.exitFullscreen().then(() => true) : false';
+    if (this.guestAlive()) this.guest.executeJavaScript(js, true).catch(() => {});
+    if (this.isAlive()) this.win.webContents.executeJavaScript(js, true).catch(() => {});
+  }
+
+  isAnyFullscreen() {
+    return this.isAlive() && (this.htmlFullscreen || this.win.isFullScreen());
+  }
+
   setRestoreLastPage(on) {
     this.store.set('restoreLastPage', !!on);
     this.emitState();
@@ -385,7 +446,7 @@ class PlayerWindow {
     const relY = p.y - b.y;
 
     // Auto-hide toolbar
-    if (s.autoHideToolbar && !this.win.isFullScreen()) {
+    if (s.autoHideToolbar && !this.isAnyFullscreen()) {
       if (!this.toolbarRevealed) {
         if (inside && relY <= TOOLBAR_HOT_ZONE) this.setToolbarRevealed(true);
       } else {
@@ -445,19 +506,10 @@ class PlayerWindow {
     // Which dimension is the user driving? Works for every edge and corner.
     const dw = Math.abs(next.width - cur.width);
     const dh = Math.abs(next.height - cur.height);
-    let width;
-    let height;
-    if (dh > dw) {
-      height = Math.max(next.height, C.MIN_SIZE.height);
-      width = this.widthForHeight(height);
-      if (width < C.MIN_SIZE.width) {
-        width = C.MIN_SIZE.width;
-        height = this.heightForWidth(width);
-      }
-    } else {
-      width = Math.max(next.width, C.MIN_SIZE.width);
-      height = this.heightForWidth(width);
-    }
+    // Smallest 16:9 size that satisfies both minimum width and minimum height.
+    const minWidth = Math.max(C.MIN_SIZE.width, this.widthForHeight(C.MIN_SIZE.height));
+    const width = Math.max(dh > dw ? this.widthForHeight(next.height) : next.width, minWidth);
+    const height = this.heightForWidth(width);
 
     // Keep the edges opposite to the ones being dragged anchored.
     const x = next.x !== cur.x ? next.x + next.width - width : next.x;
@@ -474,8 +526,10 @@ class PlayerWindow {
     if (!this.store.get('aspectLock') || !this.isAlive()) return;
     if (this.win.isFullScreen() || this.win.isMaximized()) return;
     const b = this.win.getBounds();
-    const height = this.heightForWidth(b.width);
-    if (height !== b.height) this.win.setBounds({ ...b, height });
+    const minWidth = Math.max(C.MIN_SIZE.width, this.widthForHeight(C.MIN_SIZE.height));
+    const width = Math.max(b.width, minWidth);
+    const height = this.heightForWidth(width);
+    if (width !== b.width || height !== b.height) this.win.setBounds({ ...b, width, height });
   }
 
   // ---------------------------------------------------------------------------
@@ -540,9 +594,10 @@ class PlayerWindow {
         aspectLock: s.aspectLock,
         restoreLastPage: s.restoreLastPage,
         zoomFactor: s.zoomFactor,
+        fullscreenMode: s.fullscreenMode,
       },
       nav: { ...this.nav },
-      fullscreen: this.isAlive() ? this.win.isFullScreen() : false,
+      fullscreen: this.isAnyFullscreen(),
       toolbarRevealed: this.toolbarRevealed,
     };
   }

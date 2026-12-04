@@ -19,6 +19,7 @@ const C = require('./constants');
 const { Store } = require('./store');
 const { PlayerWindow } = require('./player-window');
 const { Actions } = require('./actions');
+const { AdBlock } = require('./adblock');
 const { registerIpc } = require('./ipc');
 const { attachShortcuts } = require('./keyboard');
 const { buildMainMenu, buildContextMenu } = require('./menus');
@@ -37,8 +38,8 @@ function bootstrap() {
   if (process.platform === 'win32') app.setAppUserModelId(C.APP_ID);
   applyEarlyHardening();
 
-  /** @type {{ player: PlayerWindow, actions: Actions, store: Store, tray: Tray | null, shortcutRegistered: boolean }} */
-  const ctx = { player: null, actions: null, store: null, tray: null, shortcutRegistered: false };
+  /** @type {{ player: PlayerWindow, actions: Actions, store: Store, adblock: AdBlock, tray: Tray | null, shortcutRegistered: boolean }} */
+  const ctx = { player: null, actions: null, store: null, adblock: new AdBlock(), tray: null, shortcutRegistered: false };
 
   installContentsGuards({
     getHostContents: () => (ctx.player?.isAlive() ? ctx.player.win.webContents : null),
@@ -52,11 +53,19 @@ function bootstrap() {
     ctx.player.show();
   });
 
-  app.whenReady().then(() => {
+  app.whenReady().then(async () => {
     Menu.setApplicationMenu(null); // no hidden menu bar / stray default accelerators
     configureSessions();
 
     ctx.store = new Store();
+
+    // Ad blocking must be active before YouTube's first request (cached engine loads in ms).
+    if (ctx.store.get('adBlock')) {
+      await ctx.adblock.ready();
+      // If lists are still downloading, this finishes in the background.
+      ctx.adblock.setEnabled(true).catch((err) => console.error('[adblock]', err));
+    }
+
     ctx.player = new PlayerWindow(ctx.store);
     ctx.actions = new Actions(ctx.player);
     if (process.env.FLOATTUBE_SMOKE === '1') global.__floattube = ctx; // test hook (npm run smoke)

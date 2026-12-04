@@ -15,7 +15,9 @@ module.exports = Object.freeze({
   TOOLBAR_HEIGHT: 32,
 
   DEFAULT_SIZE: { width: 480, height: 302 }, // 16:9 video (480×270) + toolbar
-  MIN_SIZE: { width: 320, height: 200 },
+  // YouTube's player never shrinks below 320×240; keep the window big enough
+  // that the video is never clipped (240 + toolbar + border, 320 + scrollbar room).
+  MIN_SIZE: { width: 340, height: 276 },
   SCREEN_MARGIN: 24,
 
   OPACITY_MIN: 0.3,
@@ -32,6 +34,7 @@ module.exports = Object.freeze({
   ICON_PATH: path.join(ROOT, 'assets', process.platform === 'win32' ? 'icon.ico' : 'icon.png'),
   RENDERER_HTML: path.join(ROOT, 'src', 'renderer', 'index.html'),
   PRELOAD_PATH: path.join(ROOT, 'src', 'preload', 'preload.js'),
+  GUEST_PRELOAD_PATH: path.join(ROOT, 'src', 'preload', 'youtube-preload.js'),
 
   REPO_URL: 'https://github.com/Amanthakeshan2000/floattube',
 });

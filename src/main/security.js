@@ -9,7 +9,7 @@
  */
 
 const { app, session, shell } = require('electron');
-const { PARTITION } = require('./constants');
+const { PARTITION, GUEST_PRELOAD_PATH } = require('./constants');
 const { isInAppUrl, isSafeExternalUrl, unwrapRedirect } = require('./url-policy');
 
 const ALLOWED_PERMISSIONS = new Set([
@@ -131,7 +131,8 @@ function installContentsGuards(hooks) {
         event.preventDefault();
         return;
       }
-      delete webPreferences.preload;
+      // Only our own vetted guest preload — never anything the page or host asked for.
+      webPreferences.preload = GUEST_PRELOAD_PATH;
       webPreferences.nodeIntegration = false;
       webPreferences.nodeIntegrationInSubFrames = false;
       webPreferences.contextIsolation = true;
@@ -139,6 +140,9 @@ function installContentsGuards(hooks) {
       webPreferences.webSecurity = true;
       webPreferences.allowRunningInsecureContent = false;
       webPreferences.backgroundThrottling = false; // keep playback smooth when covered/unfocused
+      // The guest's own prefs decide whether its fullscreen request resizes the window.
+      // Never resize: video fills the player window; "screen" mode is applied by PlayerWindow.
+      webPreferences.disableHtmlFullscreenWindowResize = true;
     });
   });
 }

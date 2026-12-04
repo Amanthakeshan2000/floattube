@@ -18,7 +18,9 @@
 | **100% frameless** | No native title bar or borders, just a slim 32 px toolbar you can drag. |
 | **Always on top** | Pin or unpin with one click (`Ctrl+Shift+T`). The pin is re-applied after minimize and restore. |
 | **Fully responsive** | Resize from any edge or corner. YouTube reflows to fill the window at every size. The optional **16:9 lock** keeps the video area exactly 16:9 with no black bars. |
-| **Full YouTube** | The official site: search, sign-in, playlists, captions, speed and recommendations. Sign-in persists between launches. |
+| **Built-in ad blocker** | Ghostery's open-source engine with the EasyList and uBlock Origin lists. It blocks ad requests, hides ad slots and removes ads from YouTube's player data. Lists are cached and refresh every 3 days. Toggle it with *⋯ → Block ads*. |
+| **Video fullscreen your way** | YouTube's fullscreen button (or `F`) fills **the player window** at its current size by default. Switch to *⋯ → Fullscreen button → Fills the entire screen* for whole-monitor fullscreen. `Esc` exits either mode. |
+| **Full YouTube** | The official site: search, sign-in, playlists, captions, speed and recommendations. Sign-in persists between launches. Sign-in always uses your password: passkey / Windows Hello prompts are turned off. |
 | **Opacity** | Slider, mouse wheel or `Ctrl+Alt+↑/↓`. **Opaque on hover** makes the window solid while the cursor is over it. |
 | **Auto-hide toolbar** | Hides the toolbar until you move the cursor to the top edge. |
 | **Global hotkey** | `Ctrl+Shift+Y` shows or hides the player from any app. |
@@ -121,12 +123,14 @@ floattube/
 - YouTube runs in a **sandboxed `<webview>`** with its own persistent session (`persist:youtube`). Its preferences are locked in `will-attach-webview`, so it can never get Node.js or a preload script.
 - **Navigation policy:** only `youtube.com`, `youtu.be` and Google sign-in domains load inside the player. Every other link opens in your default browser (only `http`/`https`), and YouTube's `/redirect?q=` wrappers are unwrapped first. No popup window is ever created.
 - **Permissions** are deny-by-default. The page can only use fullscreen, clipboard write (for the share dialog), keyboard lock, encrypted media and the storage access needed for sign-in. Camera, microphone, location and notifications are blocked.
-- **Google sign-in:** Google blocks sign-in from embedded Chromium browsers ("This browser or app may not be secure"). It detects them from the User-Agent and the Chromium Client Hints (`Sec-CH-UA` headers). FloatTube presents a consistent Firefox identity: a Firefox User-Agent whose version tracks the current release, with the Client Hint headers removed. YouTube fully supports Firefox, and sign-in, playback and every feature work normally.
+- **Google sign-in:** Google blocks sign-in from embedded Chromium browsers ("This browser or app may not be secure"). It detects them from the User-Agent and the Chromium Client Hints (`Sec-CH-UA` headers). FloatTube presents a consistent Firefox identity: a Firefox User-Agent whose version tracks the current release, with the Client Hint headers removed. A small preload removes the Chromium-only APIs (`navigator.userAgentData`, and `window.chrome` on Google pages) before any page script runs. It deletes them rather than faking values, so nothing about it can be detected as tampering. YouTube fully supports Firefox, and sign-in, playback and every feature work normally.
+- **No passkeys:** the WebAuthn API is removed from the page, so Google never shows passkey or Windows Hello prompts and always asks for your password.
+- **Ad blocking** runs on the YouTube session only. It uses `onBeforeRequest` and `onHeadersReceived`, which don't conflict with the header hook that sets the browser identity.
 
 ## Troubleshooting
 
 - **Windows SmartScreen warns about the installer.** The builds are not code-signed. Click *More info → Run anyway*, or sign the builds with your own certificate (see the electron-builder docs).
-- **Google sign-in says "This browser or app may not be secure".** Fixed in 1.1.0. If you still see it, use *⋯ → Settings → Sign out and clear data…* to drop the old cookies and try again.
+- **Google sign-in says "This browser or app may not be secure".** Fixed in 1.1.0 and hardened in 1.2.0. Type your email normally; pasting it and pressing Enter instantly can look automated to Google. If you still see it, use *⋯ → Settings → Sign out and clear data…* to drop the old cookies and try again.
 - **`Ctrl+Shift+Y` doesn't work.** Another app has already registered it. The tray icon still shows and hides the player.
 - **The window is off-screen.** Right-click the tray icon and choose *Move to corner → Reset size and position*.
 - **You want to start over.** Use *⋯ → Settings → Sign out and clear data…*, or delete `%APPDATA%\FloatTube`.

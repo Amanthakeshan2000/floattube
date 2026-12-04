@@ -17,7 +17,7 @@
 |---|---|
 | **100% frameless** | No native title bar or borders, just a slim 32 px toolbar you can drag. |
 | **Always on top** | Pin or unpin with one click (`Ctrl+Shift+T`). The pin is re-applied after minimize and restore. |
-| **Resize from any edge** | Optional **16:9 lock** keeps the video area exactly 16:9 with no black bars. |
+| **Fully responsive** | Resize from any edge or corner. YouTube reflows to fill the window at every size. The optional **16:9 lock** keeps the video area exactly 16:9 with no black bars. |
 | **Full YouTube** | The official site: search, sign-in, playlists, captions, speed and recommendations. Sign-in persists between launches. |
 | **Opacity** | Slider, mouse wheel or `Ctrl+Alt+↑/↓`. **Opaque on hover** makes the window solid while the cursor is over it. |
 | **Auto-hide toolbar** | Hides the toolbar until you move the cursor to the top edge. |
@@ -121,12 +121,12 @@ floattube/
 - YouTube runs in a **sandboxed `<webview>`** with its own persistent session (`persist:youtube`). Its preferences are locked in `will-attach-webview`, so it can never get Node.js or a preload script.
 - **Navigation policy:** only `youtube.com`, `youtu.be` and Google sign-in domains load inside the player. Every other link opens in your default browser (only `http`/`https`), and YouTube's `/redirect?q=` wrappers are unwrapped first. No popup window is ever created.
 - **Permissions** are deny-by-default. The page can only use fullscreen, clipboard write (for the share dialog), keyboard lock, encrypted media and the storage access needed for sign-in. Camera, microphone, location and notifications are blocked.
-- The user agent is a plain Chrome user agent (Google blocks sign-in for agents that contain "Electron").
+- **Google sign-in:** Google blocks sign-in from embedded Chromium browsers ("This browser or app may not be secure"). It detects them from the User-Agent and the Chromium Client Hints (`Sec-CH-UA` headers). FloatTube presents a consistent Firefox identity: a Firefox User-Agent whose version tracks the current release, with the Client Hint headers removed. YouTube fully supports Firefox, and sign-in, playback and every feature work normally.
 
 ## Troubleshooting
 
 - **Windows SmartScreen warns about the installer.** The builds are not code-signed. Click *More info → Run anyway*, or sign the builds with your own certificate (see the electron-builder docs).
-- **Google sign-in says "This browser may not be secure".** This is rare with the clean user agent. Try again, or sign in with a passkey or phone prompt.
+- **Google sign-in says "This browser or app may not be secure".** Fixed in 1.1.0. If you still see it, use *⋯ → Settings → Sign out and clear data…* to drop the old cookies and try again.
 - **`Ctrl+Shift+Y` doesn't work.** Another app has already registered it. The tray icon still shows and hides the player.
 - **The window is off-screen.** Right-click the tray icon and choose *Move to corner → Reset size and position*.
 - **You want to start over.** Use *⋯ → Settings → Sign out and clear data…*, or delete `%APPDATA%\FloatTube`.

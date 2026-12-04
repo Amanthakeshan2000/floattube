@@ -71,6 +71,23 @@ async function run(win, guest) {
   const guestHasNode = await guest.executeJavaScript('typeof require !== "undefined" || typeof process !== "undefined"');
   check('guest has no Node access', guestHasNode === false);
 
+  // Responsive: the YouTube viewport must track the window at every size.
+  const startBounds = win.getBounds();
+  for (const [w, h] of [[480, 302], [960, 572], [320, 200], [700, 900]]) {
+    win.setBounds({ ...startBounds, width: w, height: h });
+    await wait(900);
+    const cb = win.getContentBounds();
+    const [gw, gh] = await guest.executeJavaScript('[innerWidth, innerHeight]');
+    const overflow = await js('document.documentElement.scrollWidth > innerWidth || document.documentElement.scrollHeight > innerHeight');
+    check(
+      `page fills window at ${w}x${h}`,
+      gw === cb.width - 2 && gh === cb.height - 2 - 32 && !overflow,
+      `youtube ${gw}x${gh}, window ${cb.width}x${cb.height}`,
+    );
+  }
+  win.setBounds(startBounds);
+  await wait(500);
+
   // Opacity via the bridge
   await js(`window.floattube.command('set-opacity', 0.6)`);
   await wait(300);
@@ -111,6 +128,37 @@ async function run(win, guest) {
   await wait(1500);
   check('popups never create windows', BrowserWindow.getAllWindows().length === countBefore);
   check('in-app popup loads in player', /feed\/subscriptions|accounts\.google/.test(guest.getURL()), guest.getURL());
+
+  // Video playback works with the browser identity we present.
+  guest.loadURL('https://www.youtube.com/watch?v=jNQXAC9IVRw');
+  let playback = null;
+  for (let i = 0; i < 30; i++) {
+    await wait(500);
+    playback = await guest
+      .executeJavaScript(`(() => { const v = document.querySelector('video'); return v ? { t: v.currentTime, rs: v.readyState } : null; })()`)
+      .catch(() => null);
+    if (playback && playback.t > 1) break;
+  }
+  check('video plays', !!playback && playback.t > 1, JSON.stringify(playback));
+
+  // Google sign-in must not reject the browser ("This browser or app may not be secure").
+  guest.loadURL('https://accounts.google.com/ServiceLogin?service=youtube&continue=https%3A%2F%2Fwww.youtube.com%2F');
+  await new Promise((r) => guest.once('did-stop-loading', r));
+  await wait(2500);
+  const hasInput = await guest.executeJavaScript(
+    `(() => { const i = document.querySelector('input[type=email], #identifierId'); if (i) i.focus(); return !!i; })()`,
+  );
+  if (hasInput) {
+    guest.insertText('floattube.signin.probe.83917264@gmail.com'); // non-existent probe address
+    await wait(300);
+    guest.sendInputEvent({ type: 'keyDown', keyCode: 'Enter' });
+    guest.sendInputEvent({ type: 'char', keyCode: '\r' });
+    guest.sendInputEvent({ type: 'keyUp', keyCode: 'Enter' });
+    await wait(6000);
+  }
+  check('Google sign-in accepts this browser', hasInput && !/signin\/rejected/.test(guest.getURL()), guest.getURL().slice(0, 80));
+  guest.loadURL('https://www.youtube.com/');
+  await new Promise((r) => guest.once('did-stop-loading', r));
 
   // Capture (docked toolbar)
   const img = await win.webContents.capturePage();

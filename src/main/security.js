@@ -22,19 +22,45 @@ const ALLOWED_PERMISSIONS = new Set([
 ]);
 
 /**
- * A plain Chrome user agent. Google refuses sign-in for user agents that
- * advertise "Electron", so we present the bundled Chromium honestly but
- * without the Electron/app tokens.
+ * Current-ish Firefox major version, derived from the date so the user agent
+ * never goes stale (Firefox ships every 4 weeks; 134 shipped 2025-01-07).
+ * One version is subtracted to stay safely behind the real release train.
+ */
+function firefoxVersion(now = Date.now()) {
+  const FX134 = Date.UTC(2025, 0, 7);
+  const FOUR_WEEKS = 28 * 24 * 60 * 60 * 1000;
+  return 134 + Math.max(0, Math.floor((now - FX134) / FOUR_WEEKS) - 1);
+}
+
+/**
+ * Google blocks sign-in from embedded Chromium ("This browser or app may not
+ * be secure"). It detects this from the User-Agent *and* Client Hints
+ * (Sec-CH-UA headers / navigator.userAgentData), which reveal a Chromium build
+ * without the "Google Chrome" brand. Presenting a consistent Firefox identity
+ * (Firefox sends no Client Hints) is the proven fix used by Electron YouTube
+ * clients; YouTube itself fully supports Firefox.
  */
 function buildUserAgent() {
-  const major = process.versions.chrome.split('.')[0];
+  const v = firefoxVersion();
   const platform =
     process.platform === 'win32'
       ? 'Windows NT 10.0; Win64; x64'
       : process.platform === 'darwin'
-        ? 'Macintosh; Intel Mac OS X 10_15_7'
+        ? 'Macintosh; Intel Mac OS X 10.15'
         : 'X11; Linux x86_64';
-  return `Mozilla/5.0 (${platform}) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${major}.0.0.0 Safari/537.36`;
+  return `Mozilla/5.0 (${platform}; rv:${v}.0) Gecko/20100101 Firefox/${v}.0`;
+}
+
+/** Strip Chromium-only Client Hint headers so requests match the Firefox UA. */
+function stripClientHints(ses, userAgent) {
+  ses.webRequest.onBeforeSendHeaders((details, callback) => {
+    const headers = details.requestHeaders;
+    for (const name of Object.keys(headers)) {
+      if (/^sec-ch-ua/i.test(name)) delete headers[name];
+    }
+    headers['User-Agent'] = userAgent;
+    callback({ requestHeaders: headers });
+  });
 }
 
 function openExternal(url) {
@@ -54,6 +80,7 @@ function configureSessions() {
   const ua = buildUserAgent();
   const yt = session.fromPartition(PARTITION);
   yt.setUserAgent(ua);
+  stripClientHints(yt, ua);
   yt.setSpellCheckerEnabled(false);
 
   const originOf = (wc, url) => url || (wc && !wc.isDestroyed() ? wc.getURL() : '');

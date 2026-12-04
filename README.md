@@ -9,6 +9,40 @@
   Watch while you work in VS Code, Excel or your browser, with no tabs, address bar or bulky borders.
 </p>
 
+<p align="center">
+  <a href="https://github.com/Amanthakeshan2000/floattube/releases/download/v1.3.0/FloatTube-Setup-1.3.0.exe">
+    <img src="https://img.shields.io/badge/Download-Windows%20Installer%20(.exe)-0078D6?style=for-the-badge&logo=windows&logoColor=white" alt="Download the Windows installer" />
+  </a>
+  <a href="https://github.com/Amanthakeshan2000/floattube/releases/download/v1.3.0/FloatTube-Portable-1.3.0.exe">
+    <img src="https://img.shields.io/badge/Download-Portable%20(.exe)-555555?style=for-the-badge&logo=windows&logoColor=white" alt="Download the portable version" />
+  </a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/Amanthakeshan2000/floattube/releases/latest"><img src="https://img.shields.io/github/v/release/Amanthakeshan2000/floattube?label=latest%20release" alt="Latest release" /></a>
+  <a href="https://github.com/Amanthakeshan2000/floattube/releases"><img src="https://img.shields.io/github/downloads/Amanthakeshan2000/floattube/total?label=downloads" alt="Total downloads" /></a>
+  <img src="https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-blue" alt="Windows 10 and 11" />
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green" alt="MIT license" /></a>
+</p>
+
+---
+
+## Download
+
+| File | Description |
+|---|---|
+| **[FloatTube-Setup-1.3.0.exe](https://github.com/Amanthakeshan2000/floattube/releases/download/v1.3.0/FloatTube-Setup-1.3.0.exe)** | **Recommended.** The standard Windows installer. It adds Start Menu and desktop shortcuts and can be uninstalled from *Settings → Apps*. |
+| [FloatTube-Portable-1.3.0.exe](https://github.com/Amanthakeshan2000/floattube/releases/download/v1.3.0/FloatTube-Portable-1.3.0.exe) | Runs without installing. Keep it in any folder or on a USB drive. |
+
+All versions and release notes are on the [Releases page](https://github.com/Amanthakeshan2000/floattube/releases).
+
+**Install:**
+1. Download **FloatTube-Setup-1.3.0.exe** and run it.
+2. If Windows SmartScreen shows *"Windows protected your PC"*, click **More info → Run anyway**. This appears because the app isn't code-signed; the source code is all here.
+3. Choose an install folder and finish. FloatTube opens in the bottom-right corner of your screen.
+
+**Requirements:** Windows 10 or 11 (64-bit). Signing in with Microsoft Edge needs Edge, Chrome or Brave installed; Edge comes with Windows 11.
+
 ---
 
 ## Features

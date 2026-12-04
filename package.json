@@ -1,0 +1,86 @@
+{
+  "name": "floattube",
+  "productName": "FloatTube",
+  "version": "1.0.0",
+  "description": "A frameless, always-on-top, resizable mini YouTube player for Windows.",
+  "main": "src/main/main.js",
+  "author": "FloatTube contributors",
+  "license": "MIT",
+  "private": true,
+  "homepage": "https://github.com/Amanthakeshan2000/floattube",
+  "keywords": [
+    "youtube",
+    "electron",
+    "always-on-top",
+    "picture-in-picture",
+    "floating-window",
+    "mini-player"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron . --enable-logging",
+    "test": "node --test \"test/**/*.test.js\"",
+    "check": "node --check src/main/main.js && npm test",
+    "icons": "node scripts/generate-icons.js",
+    "build": "electron-builder --win --x64 --publish never",
+    "build:dir": "electron-builder --win --x64 --dir --publish never",
+    "smoke": "electron test/smoke/main.js"
+  },
+  "devDependencies": {
+    "electron": "45.6.1",
+    "electron-builder": "26.18.0"
+  },
+  "allowScripts": {
+    "electron": true,
+    "electron-winstaller": false
+  },
+  "build": {
+    "appId": "com.opensource.floattube",
+    "productName": "FloatTube",
+    "copyright": "Copyright © FloatTube contributors",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "src/**/*",
+      "assets/**/*",
+      "package.json",
+      "!**/*.map"
+    ],
+    "asar": true,
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "assets/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "FloatTube",
+      "installerIcon": "assets/icon.ico",
+      "uninstallerIcon": "assets/icon.ico",
+      "artifactName": "FloatTube-Setup-${version}.exe"
+    },
+    "portable": {
+      "artifactName": "FloatTube-Portable-${version}.exe"
+    }
+  }
+}

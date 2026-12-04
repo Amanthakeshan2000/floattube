@@ -176,6 +176,8 @@ class PlayerWindow {
 
     const onCommitted = (url) => {
       this.nav.url = url;
+      // Google refused sign-in inside the player → offer the external-browser route.
+      if (/^https:\/\/accounts\.google\.[a-z.]+\/(v3\/)?signin\/rejected/i.test(url)) this.onSignInRejected?.();
       refreshHistory();
       if (isYouTubeUrl(url)) this.store.set('lastUrl', url);
       this.emitState();

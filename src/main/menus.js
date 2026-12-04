@@ -128,6 +128,11 @@ function buildMainMenu(ctx, { includeVisibility = false } = {}) {
     },
     { type: 'separator' },
     {
+      label: actions.signInBrowser ? `Sign in with ${actions.signInBrowser.name}…` : 'Sign in with a browser…',
+      enabled: !!actions.signInBrowser && !actions.signInRunning,
+      click: () => actions.signInWithBrowser(),
+    },
+    {
       label: 'Settings',
       submenu: [
         {

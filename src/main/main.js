@@ -26,6 +26,15 @@ const { buildMainMenu, buildContextMenu } = require('./menus');
 const { applyEarlyHardening, configureSessions, installContentsGuards } = require('./security');
 const { normalizeUserUrl, isYouTubeUrl } = require('./url-policy');
 
+// --- Never let a stray rejected promise crash the app or pop an error dialog.
+// (e.g. @ghostery/adblocker calls `executeJavaScript()` inside try/catch, which
+// can't catch the returned promise when an ad-blocking scriptlet fails on a page.)
+process.on('unhandledRejection', (reason) => {
+  const msg = String(reason?.message || reason);
+  if (/Script failed to execute/.test(msg)) return; // a page-side scriptlet failed — harmless
+  console.error('[unhandledRejection]', reason);
+});
+
 // --- Single instance: a second launch focuses (and optionally loads a link in) the first.
 if (!app.requestSingleInstanceLock()) {
   app.quit();
@@ -68,6 +77,7 @@ function bootstrap() {
 
     ctx.player = new PlayerWindow(ctx.store);
     ctx.actions = new Actions(ctx.player);
+    ctx.player.onSignInRejected = () => ctx.actions.offerBrowserSignIn();
     if (process.env.FLOATTUBE_SMOKE === '1') global.__floattube = ctx; // test hook (npm run smoke)
 
     registerIpc(ctx);

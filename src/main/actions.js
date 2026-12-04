@@ -8,6 +8,7 @@ const { app, clipboard, dialog, session } = require('electron');
 const C = require('./constants');
 const { getVideoId, buildShareUrl, normalizeUserUrl, isSafeExternalUrl } = require('./url-policy');
 const { openExternal } = require('./security');
+const { findBrowser, signInWithBrowser, SignInCancelled } = require('./browser-signin');
 
 const VIDEO_JS = `(() => {
   const v = document.querySelector('video.html5-main-video') || document.querySelector('video');
@@ -27,6 +28,8 @@ class Actions {
   /** @param {import('./player-window').PlayerWindow} player */
   constructor(player) {
     this.player = player;
+    this.signInRunning = false;
+    this.lastRejectOffer = 0;
   }
 
   get currentUrl() {
@@ -114,6 +117,101 @@ class Actions {
     await Promise.all([ses.clearStorageData(), ses.clearCache(), ses.clearAuthCache()]);
     this.player.store.set('lastUrl', null);
     this.player.goHome();
+  }
+
+  // --- Sign in with an external browser (guaranteed sign-in path) ----------
+
+  /** The installed browser used for sign-in, or null. */
+  get signInBrowser() {
+    if (this._signInBrowser === undefined) this._signInBrowser = findBrowser();
+    return this._signInBrowser;
+  }
+
+  /** Called when Google rejects sign-in inside the player. */
+  async offerBrowserSignIn() {
+    if (this.signInRunning || Date.now() - this.lastRejectOffer < 30_000) return;
+    this.lastRejectOffer = Date.now();
+    const browser = this.signInBrowser;
+    this.player.goHome();
+    if (!browser) return;
+    const { response } = await dialog.showMessageBox(this.player.win, {
+      type: 'info',
+      title: C.APP_NAME,
+      message: 'Google blocked sign-in inside the player',
+      detail:
+        'Google sometimes refuses sign-in from browsers built into apps.\n\n' +
+        `Sign in with ${browser.name} instead. It opens a private window where you sign in as usual, ` +
+        'and FloatTube then picks up your YouTube sign-in automatically.',
+      buttons: [`Sign in with ${browser.name}`, 'Not now'],
+      defaultId: 0,
+      cancelId: 1,
+      noLink: true,
+    });
+    if (response === 0) this.signInWithBrowser();
+  }
+
+  async signInWithBrowser() {
+    if (this.signInRunning) return;
+    const browser = this.signInBrowser;
+    if (!browser) {
+      dialog.showMessageBox(this.player.win, {
+        type: 'warning',
+        title: C.APP_NAME,
+        message: 'No supported browser found',
+        detail: 'Install Microsoft Edge, Google Chrome or Brave to sign in this way.',
+        buttons: ['OK'],
+      });
+      return;
+    }
+
+    this.signInRunning = true;
+    const player = this.player;
+    const run = new AbortController();
+    const status = new AbortController();
+    // Don't let the always-on-top player cover the browser window.
+    if (player.isAlive()) player.win.setAlwaysOnTop(false);
+
+    // Non-modal status box; its only button cancels. Closed automatically when done.
+    dialog
+      .showMessageBox({
+        type: 'info',
+        title: C.APP_NAME,
+        message: `Sign in using ${browser.name}`,
+        detail:
+          `A private ${browser.name} window has opened on Google's sign-in page.\n\n` +
+          'Sign in there as usual. FloatTube will pick up your YouTube sign-in automatically ' +
+          'and close that window.\n\n' +
+          `Your password stays in ${browser.name}. FloatTube only copies the Google/YouTube login cookies, ` +
+          'and the temporary browser profile is deleted afterwards.',
+        buttons: ['Cancel sign-in'],
+        noLink: true,
+        signal: status.signal,
+      })
+      .then(() => {
+        if (!status.signal.aborted) run.abort();
+      })
+      .catch(() => {});
+
+    try {
+      await signInWithBrowser({ browser, signal: run.signal });
+      status.abort();
+      player.goHome();
+      player.show();
+    } catch (err) {
+      status.abort();
+      if (!(err instanceof SignInCancelled)) {
+        dialog.showMessageBox(player.win, {
+          type: 'error',
+          title: C.APP_NAME,
+          message: 'Sign-in did not complete',
+          detail: String(err?.message || err),
+          buttons: ['OK'],
+        });
+      }
+    } finally {
+      this.signInRunning = false;
+      if (player.isAlive() && player.store.get('alwaysOnTop')) player.win.setAlwaysOnTop(true, 'floating');
+    }
   }
 
   showAbout() {

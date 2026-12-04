@@ -20,7 +20,8 @@
 | **Fully responsive** | Resize from any edge or corner. YouTube reflows to fill the window at every size. The optional **16:9 lock** keeps the video area exactly 16:9 with no black bars. |
 | **Built-in ad blocker** | Ghostery's open-source engine with the EasyList and uBlock Origin lists. It blocks ad requests, hides ad slots and removes ads from YouTube's player data. Lists are cached and refresh every 3 days. Toggle it with *⋯ → Block ads*. |
 | **Video fullscreen your way** | YouTube's fullscreen button (or `F`) fills **the player window** at its current size by default. Switch to *⋯ → Fullscreen button → Fills the entire screen* for whole-monitor fullscreen. `Esc` exits either mode. |
-| **Full YouTube** | The official site: search, sign-in, playlists, captions, speed and recommendations. Sign-in persists between launches. Sign-in always uses your password: passkey / Windows Hello prompts are turned off. |
+| **Reliable sign-in** | If Google refuses sign-in inside the player ("This browser or app may not be secure"), FloatTube offers **Sign in with Microsoft Edge**. You sign in in a private Edge window as usual, and your YouTube sign-in is copied into the player automatically. Passkey and Windows Hello prompts are turned off, so sign-in always uses your password. |
+| **Full YouTube** | The official site: search, sign-in, playlists, captions, speed and recommendations. Sign-in persists between launches. |
 | **Opacity** | Slider, mouse wheel or `Ctrl+Alt+↑/↓`. **Opaque on hover** makes the window solid while the cursor is over it. |
 | **Auto-hide toolbar** | Hides the toolbar until you move the cursor to the top edge. |
 | **Global hotkey** | `Ctrl+Shift+Y` shows or hides the player from any app. |
@@ -120,17 +121,22 @@ floattube/
 ## Security model
 
 - The toolbar UI runs **sandboxed** with `contextIsolation`, no Node.js and a strict Content-Security-Policy. It can only send a fixed list of commands, and the main process checks that each one comes from the UI's own top frame.
-- YouTube runs in a **sandboxed `<webview>`** with its own persistent session (`persist:youtube`). Its preferences are locked in `will-attach-webview`, so it can never get Node.js or a preload script.
+- YouTube runs in a **sandboxed `<webview>`** with its own persistent session (`persist:youtube`). Its preferences are locked in `will-attach-webview`, so it can never get Node.js, and the only preload it gets is FloatTube's own small page preload.
 - **Navigation policy:** only `youtube.com`, `youtu.be` and Google sign-in domains load inside the player. Every other link opens in your default browser (only `http`/`https`), and YouTube's `/redirect?q=` wrappers are unwrapped first. No popup window is ever created.
 - **Permissions** are deny-by-default. The page can only use fullscreen, clipboard write (for the share dialog), keyboard lock, encrypted media and the storage access needed for sign-in. Camera, microphone, location and notifications are blocked.
-- **Google sign-in:** Google blocks sign-in from embedded Chromium browsers ("This browser or app may not be secure"). It detects them from the User-Agent and the Chromium Client Hints (`Sec-CH-UA` headers). FloatTube presents a consistent Firefox identity: a Firefox User-Agent whose version tracks the current release, with the Client Hint headers removed. A small preload removes the Chromium-only APIs (`navigator.userAgentData`, and `window.chrome` on Google pages) before any page script runs. It deletes them rather than faking values, so nothing about it can be detected as tampering. YouTube fully supports Firefox, and sign-in, playback and every feature work normally.
+- **Google sign-in inside the player:** Google blocks sign-in from browsers built into apps ("This browser or app may not be secure"). The check is risk-based, so nothing inside an app passes it every time. FloatTube gives it the best chance by presenting a consistent Firefox identity:
+  - a Firefox User-Agent whose version tracks the current release, with the Chromium Client Hint headers removed;
+  - a small page preload that deletes the Chromium-only APIs (`navigator.userAgentData`, and `window.chrome` on Google pages) before any page script runs. It deletes rather than fakes, so nothing can be detected as tampering.
+- **Sign in with Microsoft Edge (fallback):** FloatTube starts Edge (or Chrome or Brave) with a **fresh, temporary profile** and opens Google's YouTube sign-in page. You sign in there yourself.
+  - FloatTube connects to that browser only at browser level, on `127.0.0.1`, to read cookies. It never controls, scripts or watches the page, and never sees your password.
+  - Once YouTube's login cookies appear, only Google and YouTube cookies are copied into the player. Then the browser is closed and the temporary profile is deleted.
 - **No passkeys:** the WebAuthn API is removed from the page, so Google never shows passkey or Windows Hello prompts and always asks for your password.
 - **Ad blocking** runs on the YouTube session only. It uses `onBeforeRequest` and `onHeadersReceived`, which don't conflict with the header hook that sets the browser identity.
 
 ## Troubleshooting
 
 - **Windows SmartScreen warns about the installer.** The builds are not code-signed. Click *More info → Run anyway*, or sign the builds with your own certificate (see the electron-builder docs).
-- **Google sign-in says "This browser or app may not be secure".** Fixed in 1.1.0 and hardened in 1.2.0. Type your email normally; pasting it and pressing Enter instantly can look automated to Google. If you still see it, use *⋯ → Settings → Sign out and clear data…* to drop the old cookies and try again.
+- **Google sign-in says "This browser or app may not be secure".** FloatTube detects this and offers *Sign in with Microsoft Edge*. You can also choose it any time from *⋯ → Sign in with Microsoft Edge…*. Sign in in the Edge window that opens. FloatTube finishes automatically, closes Edge and reloads YouTube signed in.
 - **`Ctrl+Shift+Y` doesn't work.** Another app has already registered it. The tray icon still shows and hides the player.
 - **The window is off-screen.** Right-click the tray icon and choose *Move to corner → Reset size and position*.
 - **You want to start over.** Use *⋯ → Settings → Sign out and clear data…*, or delete `%APPDATA%\FloatTube`.

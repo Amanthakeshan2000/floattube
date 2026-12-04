@@ -18,7 +18,13 @@
 | **100% frameless** | No native title bar or borders, just a slim 32 px toolbar you can drag. |
 | **Always on top** | Pin or unpin with one click (`Ctrl+Shift+T`). The pin is re-applied after minimize and restore. |
 | **Fully responsive** | Resize from any edge or corner. YouTube reflows to fill the window at every size. The optional **16:9 lock** keeps the video area exactly 16:9 with no black bars. |
-| **Built-in ad blocker** | Ghostery's open-source engine with the EasyList and uBlock Origin lists. It blocks ad requests, hides ad slots and removes ads from YouTube's player data. Lists are cached and refresh every 3 days. Toggle it with *⋯ → Block ads*. |
+| **Ad-free videos** | Ad-free playback, like YouTube Premium:
+- **Video ads are removed** before they load. The ad schedule is stripped from YouTube's player data for every video.
+- **Any ad that slips through is skipped automatically.** It's muted, sped up and skipped, then your volume and speed are restored.
+- **Banner, feed, sidebar and overlay ads are hidden**, and so is the "ad blockers are not allowed" popup.
+- **Ad and tracker requests are blocked** by Ghostery's engine with the EasyList and uBlock Origin lists.
+
+Toggle it with *⋯ → Block ads*. |
 | **Video fullscreen your way** | YouTube's fullscreen button (or `F`) fills **the player window** at its current size by default. Switch to *⋯ → Fullscreen button → Fills the entire screen* for whole-monitor fullscreen. `Esc` exits either mode. |
 | **Reliable sign-in** | If Google refuses sign-in inside the player ("This browser or app may not be secure"), FloatTube offers **Sign in with Microsoft Edge**. You sign in in a private Edge window as usual, and your YouTube sign-in is copied into the player automatically. Passkey and Windows Hello prompts are turned off, so sign-in always uses your password. |
 | **Full YouTube** | The official site: search, sign-in, playlists, captions, speed and recommendations. Sign-in persists between launches. |

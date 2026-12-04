@@ -1,13 +1,12 @@
 'use strict';
 
 /**
- * Ad blocking for the YouTube session, powered by Ghostery's open-source
- * engine (@ghostery/adblocker-electron) with the prebuilt EasyList + uBlock
- * Origin ad/tracking lists, including YouTube-specific scriptlets.
+ * Network-level ad & tracker blocking for the YouTube session, powered by
+ * Ghostery's open-source engine (@ghostery/adblocker-electron) with the
+ * prebuilt EasyList + uBlock Origin ad/tracking lists.
  *
- * - Network filters block ad and tracker requests.
- * - Cosmetic filters and scriptlets (via a session preload) hide ad slots
- *   and strip ad data from YouTube's player responses.
+ * In-page YouTube ad handling (stripping video ads from player data, skipping,
+ * hiding ad slots) lives in src/preload/youtube-preload.js.
  *
  * The compiled engine is cached in userData and refreshed every few days, so
  * startup is instant after the first run and still works offline.
@@ -72,6 +71,13 @@ class AdBlock {
     } catch (err) {
       console.error('[adblock] Could not load filter lists:', err?.message || err);
       this.blocker = null;
+    }
+    if (this.blocker) {
+      // Network blocking only. Ghostery's in-page scriptlet injection re-runs its
+      // scripts repeatedly in Electron (nesting JSON.parse wrappers until the page
+      // overflows its stack and playback breaks). YouTube's in-page ad handling is
+      // done once, before page scripts, by src/preload/youtube-preload.js instead.
+      this.blocker.config.loadCosmeticFilters = false;
     }
     return this.blocker;
   }

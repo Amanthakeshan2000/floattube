@@ -16,6 +16,14 @@ function registerIpc(ctx) {
     return !!host && event.sender === host && event.senderFrame === host.mainFrame;
   };
 
+  // The YouTube page's preload asks (once per page load) whether to block video ads.
+  // Read-only, returns a single boolean, and only answers our own player guest.
+  ipcMain.on('ft:guest-config', (event) => {
+    const host = player.isAlive() ? player.win.webContents : null;
+    const fromGuest = !!host && event.sender.getType() === 'webview' && event.sender.hostWebContents === host;
+    event.returnValue = { adBlock: fromGuest ? !!player.store.get('adBlock') : false };
+  });
+
   ipcMain.handle('ft:get-state', (event) => {
     if (!fromHost(event)) throw new Error('Unauthorized');
     return {

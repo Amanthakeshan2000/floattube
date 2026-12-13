@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FloatTube · Free, open-source floating YouTube player for Windows</title>
+<meta name="description" content="FloatTube is a free, open-source, always-on-top mini YouTube player for Windows. Frameless, resizable, ad-free playback, global hotkey. MIT licensed on GitHub. By Nuvio Solution.">
+<meta name="author" content="Nuvio Solution">
+<meta name="theme-color" content="#0d0d12" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#fbf7f4" media="(prefers-color-scheme: light)">
+<meta property="og:title" content="FloatTube · Watch while you work">
+<meta property="og:description" content="Free & open-source floating YouTube player for Windows. Always on top, frameless, ad-free playback.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="/icon.png">
+<link rel="icon" href="/icon.png" type="image/png">
+<link rel="preload" href="/fonts/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<a class="skip" href="#download">Skip to download</a>
+
+<header class="topbar">
+  <a class="brand" href="/" aria-label="FloatTube home">
+    <img src="/icon.png" alt="" width="40" height="40">
+    <span><b>FloatTube</b><small>by Nuvio Solution</small></span>
+  </a>
+  <nav class="topnav" aria-label="Sections">
+    <a href="#features">Features</a>
+    <a href="#shortcuts">Shortcuts</a>
+    <a href="#open-source">Open source</a>
+    <a href="#faq">FAQ</a>
+  </nav>
+  <div class="top-actions">
+    <a class="gh-btn" href="https://github.com/Amanthakeshan2000/floattube" aria-label="FloatTube on GitHub">
+      <svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+      <span>GitHub</span><span class="stars" id="stars" hidden></span>
+    </a>
+    <a class="btn small" href="#download">Download</a>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="hero-copy">
+      <p class="eyebrow"><span class="pulse" aria-hidden="true"></span> Free &amp; open source · Windows 10/11</p>
+      <h1>Watch while <span class="grad">you work.</span></h1>
+      <p class="lead">FloatTube is a tiny, frameless YouTube player that floats above every app. Code, study or work in Excel, and keep your video in the corner. No tabs, no address bar, no ads.</p>
+      <div class="cta-row">
+        <a class="btn big" id="dlHero" href="https://github.com/Amanthakeshan2000/floattube/releases/download/v1.3.0/FloatTube-Setup-1.3.0.exe">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19.5h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Download for Windows
+        </a>
+        <a class="btn ghost big" href="https://github.com/Amanthakeshan2000/floattube">
+          <svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+          View source
+        </a>
+      </div>
+      <p class="meta"><span class="version" data-version>v1.3.0</span> · <span data-setup-size>116 MB</span> installer · MIT license · 100% free</p>
+    </div>
+
+    <!-- Desktop mockup: a code editor with FloatTube floating on top -->
+    <div class="desk" aria-hidden="true">
+      <div class="editor">
+        <div class="ed-bar"><i></i><i></i><i></i><span>main.js — my-project</span></div>
+        <div class="ed-body">
+          <div class="ed-lines"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span></div>
+          <pre class="ed-code"><span class="k">import</span> { app } <span class="k">from</span> <span class="s">'electron'</span>;
+
+<span class="k">const</span> <span class="v">focus</span> = <span class="k">await</span> study({
+  topic: <span class="s">'JavaScript'</span>,
+  music: <span class="s">'lofi beats'</span>,
+  pinned: <span class="b">true</span>,
+});
+
+<span class="c">// FloatTube stays on top ↘</span>
+focus.<span class="f">start</span>();</pre>
+        </div>
+      </div>
+      <div class="player">
+        <div class="pl-bar">
+          <span class="pl-title"><img src="/icon.png" alt="" width="14" height="14"> FloatTube</span>
+          <span class="pl-tools"><b class="pin">📌</b><b>◐</b><b>⋯</b><b class="x">✕</b></span>
+        </div>
+        <div class="pl-video">
+          <div class="pl-sky"></div>
+          <div class="pl-hill"></div>
+          <div class="pl-play"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M8 5.5v13l11-6.5-11-6.5Z" fill="#fff"/></svg></div>
+          <div class="pl-progress"><i></i></div>
+          <span class="pl-badge">No ads</span>
+        </div>
+      </div>
+      <span class="sticker s1">Always on top</span>
+      <span class="sticker s2">Resize any edge</span>
+    </div>
+  </section>
+
+  <section class="strip" aria-label="Highlights">
+    <div><b>100%</b><span>Free forever</span></div>
+    <div><b>MIT</b><span>Open-source license</span></div>
+    <div><b>0</b><span>Video ads</span></div>
+    <div><b>32 px</b><span>Slim toolbar</span></div>
+  </section>
+
+  <section id="features" class="section">
+    <p class="eyebrow">Features</p>
+    <h2>Small window. <span class="grad">Big comfort.</span></h2>
+    <div class="grid">
+      <article class="card"><span class="ico c1"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 4.5 19.5 9 13 15.5l-3 .5.5-3L17 6.5M5 19.5l5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><h3>Always on top</h3><p>Pin it with one click or <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>T</kbd>. It stays above VS Code, Excel, your browser and games.</p></article>
+      <article class="card"><span class="ico c2"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3.5 9h17" stroke="currentColor" stroke-width="2"/></svg></span><h3>100% frameless</h3><p>No title bar, no borders. Just a slim 32 px toolbar you can drag, or hide until you need it.</p></article>
+      <article class="card"><span class="ico c3"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.4 7.5 9.5 4.3-1.1 7.5-4.9 7.5-9.5V6L12 3Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="m9 9 6 6M15 9l-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><h3>Ad-free playback</h3><p>Video, banner and feed ads are blocked before they load, and any that slips through is skipped automatically.</p></article>
+      <article class="card"><span class="ico c4"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 9V4h5M20 15v5h-5M4 4l6 6M20 20l-6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><h3>Fully responsive</h3><p>Resize from any edge or corner. Optional 16:9 lock keeps the video perfect with no black bars.</p></article>
+      <article class="card"><span class="ico c5"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17Z" fill="currentColor"/></svg></span><h3>Opacity control</h3><p>Make it see-through with the slider or mouse wheel. Turns solid when your cursor is over it.</p></article>
+      <article class="card"><span class="ico c6"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7 10h1M11 10h1M15 10h2M7 14h10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><h3>Global hotkey</h3><p><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Y</kbd> shows or hides the player from any app. Background play keeps the music going.</p></article>
+      <article class="card"><span class="ico c2"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="8" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 20c1-3.6 3.8-5.5 7-5.5s6 1.9 7 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><h3>Your account</h3><p>Sign in to see your playlists and subscriptions. If Google is picky, sign in safely through Microsoft Edge.</p></article>
+      <article class="card"><span class="ico c1"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 4h6v6H4zM14 14h6v6h-6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M14 4h6v6M4 14v6h6" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="2 3"/></svg></span><h3>Snap &amp; remember</h3><p>Snap to any screen corner in one click. Size and position are remembered for next time.</p></article>
+      <article class="card"><span class="ico c3"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><h3>Share helpers</h3><p>Copy the link at the current second, open from clipboard, or continue in your browser where you left off.</p></article>
+    </div>
+  </section>
+
+  <section id="shortcuts" class="section split">
+    <div>
+      <p class="eyebrow">Keyboard first</p>
+      <h2>Never leave <span class="grad">your keyboard.</span></h2>
+      <p class="lead">All of YouTube's own keys (<kbd>K</kbd> <kbd>J</kbd> <kbd>L</kbd> <kbd>F</kbd> <kbd>M</kbd> <kbd>C</kbd>) still work. FloatTube only adds what YouTube doesn't use.</p>
+    </div>
+    <ul class="keys">
+      <li><span><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Y</kbd></span>Show / hide from any app</li>
+      <li><span><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>T</kbd></span>Toggle always on top</li>
+      <li><span><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>↑</kbd>/<kbd>↓</kbd></span>Opacity up / down</li>
+      <li><span><kbd>Alt</kbd>+<kbd>←</kbd>/<kbd>→</kbd></span>Back / forward</li>
+      <li><span><kbd>Alt</kbd>+<kbd>Home</kbd></span>YouTube home</li>
+      <li><span><kbd>Ctrl</kbd>+<kbd>=</kbd>/<kbd>-</kbd>/<kbd>0</kbd></span>Zoom in / out / reset</li>
+    </ul>
+  </section>
+
+  <section id="open-source" class="section oss">
+    <div>
+      <p class="eyebrow">Open source</p>
+      <h2>Free. Open. <span class="grad">On GitHub.</span></h2>
+      <p class="lead">Every line of FloatTube is public under the MIT license. Read it, build it yourself, fork it, or send a pull request. Releases are built automatically by GitHub Actions from the same code.</p>
+      <ul class="oss-list">
+        <li>Sandboxed player with a strict Content-Security-Policy</li>
+        <li>No tracking, no analytics, no account needed</li>
+        <li>Built with Electron · tested with <code>node:test</code> and an end-to-end smoke test</li>
+      </ul>
+      <div class="cta-row">
+        <a class="btn" href="https://github.com/Amanthakeshan2000/floattube">⭐ Star on GitHub</a>
+        <a class="btn ghost" href="https://github.com/Amanthakeshan2000/floattube/fork">Fork it</a>
+      </div>
+    </div>
+    <div class="terminal">
+      <div class="term-bar"><i></i><i></i><i></i><span>PowerShell</span><button type="button" class="copy" data-copy="git clone https://github.com/Amanthakeshan2000/floattube.git&#10;cd floattube&#10;npm install&#10;npm start">Copy</button></div>
+<pre><span class="p">&gt;</span> git clone https://github.com/Amanthakeshan2000/floattube.git
+<span class="p">&gt;</span> cd floattube
+<span class="p">&gt;</span> npm install
+<span class="p">&gt;</span> npm start          <span class="c"># run it</span>
+<span class="p">&gt;</span> npm run build      <span class="c"># make your own .exe</span></pre>
+    </div>
+  </section>
+
+  <section id="download" class="section download">
+    <p class="eyebrow">Download</p>
+    <h2>Get FloatTube <span class="grad">free.</span></h2>
+    <p class="lead">Windows 10 or 11 (64-bit). <span data-version>v1.3.0</span>, from GitHub Releases.</p>
+    <div class="dl-grid">
+      <a class="dl-card primary" id="dlSetup" href="https://github.com/Amanthakeshan2000/floattube/releases/download/v1.3.0/FloatTube-Setup-1.3.0.exe">
+        <span class="dl-tag">Recommended</span>
+        <b>Installer</b>
+        <span class="dl-file" data-setup-name>FloatTube-Setup-1.3.0.exe</span>
+        <span class="dl-desc">Start Menu &amp; desktop shortcuts. Uninstall from Settings → Apps.</span>
+        <span class="dl-go">Download · <span data-setup-size>116 MB</span></span>
+      </a>
+      <a class="dl-card" id="dlPortable" href="https://github.com/Amanthakeshan2000/floattube/releases/download/v1.3.0/FloatTube-Portable-1.3.0.exe">
+        <span class="dl-tag muted">No install</span>
+        <b>Portable</b>
+        <span class="dl-file" data-portable-name>FloatTube-Portable-1.3.0.exe</span>
+        <span class="dl-desc">Run from any folder or a USB drive. Nothing to install.</span>
+        <span class="dl-go">Download · <span data-portable-size>106 MB</span></span>
+      </a>
+    </div>
+    <p class="note">Windows SmartScreen may say <i>"Windows protected your PC"</i> because the app isn't code-signed yet. Click <b>More info → Run anyway</b>. The full source code is on GitHub. <a href="https://github.com/Amanthakeshan2000/floattube/releases">All releases &amp; notes →</a></p>
+  </section>
+
+  <section id="faq" class="section faq">
+    <p class="eyebrow">FAQ</p>
+    <h2>Questions</h2>
+    <details><summary>Is FloatTube really free?</summary><p>Yes. It's free and open source under the MIT license. No ads, no subscription, no account.</p></details>
+    <details><summary>Is it safe?</summary><p>The source is public on GitHub and the installers are built from it by GitHub Actions. YouTube runs in a sandbox with locked-down permissions; camera, microphone and location are blocked.</p></details>
+    <details><summary>Can I sign in to my YouTube account?</summary><p>Yes. If Google blocks sign-in inside the app, choose <b>Sign in with Microsoft Edge</b>: you sign in in a private Edge window and FloatTube copies only the YouTube login back. It never sees your password.</p></details>
+    <details><summary>Does it work on Mac or Linux?</summary><p>Not yet; builds are for Windows 10/11. It's Electron-based, so contributions for other platforms are welcome on GitHub.</p></details>
+    <details><summary>Is this YouTube Premium?</summary><p>No. FloatTube is an independent project, not affiliated with YouTube or Google. If you enjoy creators' work, consider supporting them.</p></details>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <div class="foot-brand">
+    <span class="foot-label">Crafted by</span>
+    <span class="nuvio">
+      <img class="nuvio-light" src="/brand/nuvio-navy.png" alt="Nuvio Solution" width="600" height="216">
+      <img class="nuvio-dark" src="/brand/nuvio-white.png" alt="" aria-hidden="true" width="600" height="216">
+    </span>
+  </div>
+  <p>FloatTube is free, open-source software (MIT). Not affiliated with, endorsed by or sponsored by YouTube or Google.</p>
+  <p class="foot-links"><a href="https://github.com/Amanthakeshan2000/floattube">GitHub</a> · <a href="https://github.com/Amanthakeshan2000/floattube/releases">Releases</a> · <a href="https://github.com/Amanthakeshan2000/floattube/issues">Report an issue</a> · <a href="https://github.com/Amanthakeshan2000/floattube/blob/main/LICENSE">MIT License</a></p>
+</footer>
+<script src="/app.js"></script>
+</body>
+</html>

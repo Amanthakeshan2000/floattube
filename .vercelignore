@@ -1,0 +1,4 @@
+# Only the static website is deployed to Vercel; the Electron app is built by GitHub Actions.
+/*
+!/website
+!/vercel.json

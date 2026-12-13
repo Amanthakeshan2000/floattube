@@ -5,8 +5,12 @@
 <h1 align="center">FloatTube</h1>
 
 <p align="center">
-  A frameless, always-on-top, resizable mini YouTube player for Windows.<br/>
+  A <b>free, open-source</b>, frameless, always-on-top, resizable mini YouTube player for Windows.<br/>
   Watch while you work in VS Code, Excel or your browser, with no tabs, address bar or bulky borders.
+</p>
+
+<p align="center">
+  <b>🌐 Website: <a href="https://nuvio-floattube.vercel.app">nuvio-floattube.vercel.app</a></b>
 </p>
 
 <p align="center">
@@ -24,6 +28,11 @@
   <img src="https://img.shields.io/badge/%E2%9C%A6%20Premium--style-Ad--free%20playback-E8B400?labelColor=222222" alt="Premium-style ad-free playback" />
   <img src="https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-blue" alt="Windows 10 and 11" />
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green" alt="MIT license" /></a>
+</p>
+
+<p align="center">
+  <sub>CRAFTED BY</sub><br/>
+  <img src="website/brand/nuvio-navy.png" alt="Nuvio Solution" height="44" />
 </p>
 
 ---
@@ -119,10 +128,10 @@ npm start
 npm run build
 ```
 
-Output in `dist/`:
+Output in `dist/` (`x.y.z` is the version in `package.json`):
 
-- `FloatTube-Setup-1.0.0.exe`: standard installer (per-user; you can choose the folder)
-- `FloatTube-Portable-1.0.0.exe`: runs without installing
+- `FloatTube-Setup-x.y.z.exe`: standard installer (per-user; you can choose the folder)
+- `FloatTube-Portable-x.y.z.exe`: runs without installing
 
 ### Scripts
 
@@ -144,11 +153,28 @@ npm version patch          # bumps package.json and creates tag vX.Y.Z
 git push --follow-tags
 ```
 
+## Website
+
+The download page at **[nuvio-floattube.vercel.app](https://nuvio-floattube.vercel.app)** lives in [`website/`](website). It is a static page (HTML/CSS/JS, self-hosted fonts, strict Content-Security-Policy) that reads the latest GitHub release so its download buttons always point to the newest `.exe`.
+
+It deploys to Vercel on every push to `main` (`vercel.json` serves only `website/`). To preview it locally: `npx serve website`.
+
+## Contributing
+
+FloatTube is free and open source, and contributions are welcome:
+
+1. Fork the repo and create a branch: `git checkout -b my-feature`
+2. Make your change, then run `npm test` (and `npm run smoke` for UI changes)
+3. Commit, push, and open a pull request
+
+Found a bug or have an idea? [Open an issue](https://github.com/Amanthakeshan2000/floattube/issues).
+
 ## Project structure
 
 ```text
 floattube/
 ├── .github/workflows/release.yml   # CI: test → build → GitHub Release on v* tags
+├── website/                        # download page (static, deployed to Vercel)
 ├── assets/                         # icon.ico (16–256 px) + icon.png
 ├── scripts/generate-icons.js       # dependency-free icon generator
 ├── src/
@@ -201,4 +227,6 @@ FloatTube is an independent open-source project. It is not affiliated with, endo
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE). Free to use, change and share.
+
+<p align="center"><sub>Made with ❤️ by <b>Nuvio Solution</b></sub></p>

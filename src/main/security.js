@@ -10,7 +10,7 @@
 
 const { app, session, shell } = require('electron');
 const { PARTITION, GUEST_PRELOAD_PATH } = require('./constants');
-const { isInAppUrl, isSafeExternalUrl, unwrapRedirect } = require('./url-policy');
+const { isInAppUrl, isSignInUrl, isSafeExternalUrl, unwrapRedirect } = require('./url-policy');
 
 const ALLOWED_PERMISSIONS = new Set([
   'fullscreen', // YouTube's fullscreen button
@@ -32,35 +32,57 @@ function firefoxVersion(now = Date.now()) {
   return 134 + Math.max(0, Math.floor((now - FX134) / FOUR_WEEKS) - 1);
 }
 
-/**
- * Google blocks sign-in from embedded Chromium ("This browser or app may not
- * be secure"). It detects this from the User-Agent *and* Client Hints
- * (Sec-CH-UA headers / navigator.userAgentData), which reveal a Chromium build
- * without the "Google Chrome" brand. Presenting a consistent Firefox identity
- * (Firefox sends no Client Hints) is the proven fix used by Electron YouTube
- * clients; YouTube itself fully supports Firefox.
- */
-function buildUserAgent() {
-  const v = firefoxVersion();
-  const platform =
-    process.platform === 'win32'
-      ? 'Windows NT 10.0; Win64; x64'
-      : process.platform === 'darwin'
-        ? 'Macintosh; Intel Mac OS X 10.15'
-        : 'X11; Linux x86_64';
-  return `Mozilla/5.0 (${platform}; rv:${v}.0) Gecko/20100101 Firefox/${v}.0`;
-}
+const PLATFORM =
+  process.platform === 'win32'
+    ? 'Windows NT 10.0; Win64; x64'
+    : process.platform === 'darwin'
+      ? 'Macintosh; Intel Mac OS X 10_15_7'
+      : 'X11; Linux x86_64';
 
-/** Strip Chromium-only Client Hint headers so requests match the Firefox UA. */
-function stripClientHints(ses, userAgent) {
+/**
+ * Identity for YouTube and everything else: the real engine (Chromium), without
+ * the Electron and app tokens.
+ *
+ * Never present Firefox to YouTube. Its player stops after about 40 seconds with
+ * "Something went wrong. Refresh or try again later." when the User-Agent does
+ * not match the engine that is actually running.
+ */
+const CHROMIUM_UA = `Mozilla/5.0 (${PLATFORM}) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${process.versions.chrome} Safari/537.36`;
+
+/**
+ * Identity for Google's sign-in pages only. Google blocks sign-in from embedded
+ * Chromium ("This browser or app may not be secure"), detected from the
+ * User-Agent and Client Hints. Firefox sends no Client Hints, so they are
+ * stripped to match.
+ */
+const FIREFOX_UA = `Mozilla/5.0 (${PLATFORM.replace('10_15_7', '10.15')}; rv:${firefoxVersion()}.0) Gecko/20100101 Firefox/${firefoxVersion()}.0`;
+
+const userAgentFor = (url) => (isSignInUrl(url) ? FIREFOX_UA : CHROMIUM_UA);
+
+/** Makes request headers match the identity of the page that sends them. */
+function applyIdentityHeaders(ses) {
   ses.webRequest.onBeforeSendHeaders((details, callback) => {
     const headers = details.requestHeaders;
+    const wc = details.webContents;
+    const pageUa = wc && !wc.isDestroyed() ? wc.getUserAgent() : CHROMIUM_UA;
+    const ua = details.resourceType === 'mainFrame' ? userAgentFor(details.url) : pageUa;
     for (const name of Object.keys(headers)) {
-      if (/^sec-ch-ua/i.test(name)) delete headers[name];
+      if (/^user-agent$/i.test(name) || (ua === FIREFOX_UA && /^sec-ch-ua/i.test(name))) delete headers[name];
     }
-    headers['User-Agent'] = userAgent;
+    headers['User-Agent'] = ua;
     callback({ requestHeaders: headers });
   });
+}
+
+/** Switches a guest's identity (navigator.userAgent) as it enters and leaves Google sign-in. */
+function followIdentity(contents) {
+  const update = (details) => {
+    if (!details.isMainFrame || details.isSameDocument) return;
+    const ua = userAgentFor(details.url);
+    if (contents.getUserAgent() !== ua) contents.setUserAgent(ua);
+  };
+  contents.on('did-start-navigation', update);
+  contents.on('did-redirect-navigation', update);
 }
 
 function openExternal(url) {
@@ -72,15 +94,14 @@ function openExternal(url) {
 
 /** Must be called before `app.whenReady()`. */
 function applyEarlyHardening() {
-  app.userAgentFallback = buildUserAgent();
+  app.userAgentFallback = CHROMIUM_UA;
 }
 
 /** Must be called after `app.whenReady()`. */
 function configureSessions() {
-  const ua = buildUserAgent();
   const yt = session.fromPartition(PARTITION);
-  yt.setUserAgent(ua);
-  stripClientHints(yt, ua);
+  yt.setUserAgent(CHROMIUM_UA);
+  applyIdentityHeaders(yt);
   yt.setSpellCheckerEnabled(false);
 
   const originOf = (wc, url) => url || (wc && !wc.isDestroyed() ? wc.getURL() : '');
@@ -112,6 +133,7 @@ function installContentsGuards(hooks) {
     });
 
     if (contents.getType() === 'webview') {
+      followIdentity(contents);
       contents.on('will-navigate', (event, url) => {
         if (!isInAppUrl(url)) {
           event.preventDefault();

@@ -16,6 +16,9 @@
  *    c. HIDE: banner, feed, sidebar and overlay ads, plus the
  *       "Ad blockers are not allowed" popup (playback is resumed).
  *
+ * 3. Recovers from "Something went wrong": if that error interrupts a video
+ *    that was playing, the page is reloaded at the same second.
+ *
  * Layer (a) and the passkey change run in the page's main world before any
  * page script. They wrap natives with Proxies, so the functions still look
  * native. Layers (b) and (c) run in this isolated world and only touch the
@@ -194,4 +197,43 @@ if (config.adBlock && /(^|\.)youtube\.com$/.test(location.hostname)) {
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true });
   else start();
+}
+
+// ---------------------------------------------------------------------------
+// Isolated world: resume a video that YouTube's player gave up on
+// ---------------------------------------------------------------------------
+
+if (/(^|\.)youtube\.com$/.test(location.hostname) && window === window.top) {
+  const KEY = 'floattube-recoveries';
+  const MAX_RECOVERIES = 2; // per WINDOW_MS, so a video that really is broken can't loop
+  const WINDOW_MS = 10 * 60 * 1000;
+  let playing = { id: null, time: 0 };
+
+  setInterval(() => {
+    const url = new URL(location.href);
+    const id = url.pathname === '/watch' ? url.searchParams.get('v') : null;
+    const player = document.querySelector('#movie_player');
+    const video = player && player.querySelector('video');
+    if (!id || !video) return;
+    if (playing.id !== id) playing = { id, time: 0 };
+
+    const error = player.querySelector('.ytp-error');
+    if (!error || !error.offsetParent) {
+      if (!player.classList.contains('ad-showing') && video.currentTime > 0) playing.time = video.currentTime;
+      return;
+    }
+    if (playing.time < 5) return; // never played: unavailable, private, region-locked…
+
+    try {
+      const now = Date.now();
+      const recent = JSON.parse(sessionStorage.getItem(KEY) || '[]').filter((t) => now - t < WINDOW_MS);
+      if (recent.length >= MAX_RECOVERIES) return;
+      sessionStorage.setItem(KEY, JSON.stringify([...recent, now]));
+    } catch {
+      return; // can't count attempts → don't risk a reload loop
+    }
+    url.searchParams.set('t', `${Math.floor(playing.time)}s`);
+    playing.time = 0;
+    location.replace(url.href);
+  }, 1000);
 }

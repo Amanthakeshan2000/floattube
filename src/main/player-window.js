@@ -9,6 +9,13 @@ const HOVER_POLL_MS = 80;
 const TOOLBAR_HOT_ZONE = 8; // px from the top edge that reveals a hidden toolbar
 const TOOLBAR_HIDE_DELAY = 450;
 const OPACITY_PREVIEW_MS = 1500;
+/**
+ * In auto-hide mode the toolbar stays docked while a page loads, and for this
+ * long afterwards. YouTube checks the browser once per page load, and rejects a
+ * page that fills a frameless window edge to edge: the video then stops after
+ * about 40 seconds with "Something went wrong". Hiding the toolbar later is fine.
+ */
+const TOOLBAR_DOCK_MS = 15_000;
 
 /**
  * Owns the frameless BrowserWindow, the YouTube guest WebContents and every
@@ -32,6 +39,8 @@ class PlayerWindow {
 
     this.toolbarRevealed = false;
     this.toolbarHoldUntil = 0;
+    this.toolbarDocked = true; // see TOOLBAR_DOCK_MS
+    this.dockTimer = null;
     this.menuOpen = false;
     this.appliedOpacity = null;
     this.opacityPreviewUntil = 0;
@@ -144,6 +153,7 @@ class PlayerWindow {
 
     win.on('closed', () => {
       this.stopHoverWatcher();
+      clearTimeout(this.dockTimer);
       this.win = null;
       this.guest = null;
     });
@@ -193,11 +203,14 @@ class PlayerWindow {
       this.emitState();
     });
     guest.on('did-start-navigation', (details) => {
-      if (details.isMainFrame && !details.isSameDocument && this.nav.error) {
+      if (!details.isMainFrame || details.isSameDocument) return;
+      this.dockToolbar();
+      if (this.nav.error) {
         this.nav.error = null;
         this.emitState();
       }
     });
+    guest.on('did-finish-load', () => this.undockToolbarSoon());
     guest.on('did-navigate', (_e, url) => {
       this.applyZoom();
       onCommitted(url);
@@ -464,6 +477,22 @@ class PlayerWindow {
     }
   }
 
+  /** Keeps the toolbar docked above the page while it loads, even in auto-hide mode. */
+  dockToolbar() {
+    clearTimeout(this.dockTimer);
+    if (this.toolbarDocked) return;
+    this.toolbarDocked = true;
+    this.emitState();
+  }
+
+  undockToolbarSoon() {
+    clearTimeout(this.dockTimer);
+    this.dockTimer = setTimeout(() => {
+      this.toolbarDocked = false;
+      this.emitState();
+    }, TOOLBAR_DOCK_MS);
+  }
+
   setToolbarRevealed(on) {
     if (this.toolbarRevealed === on) return;
     this.toolbarRevealed = on;
@@ -601,6 +630,7 @@ class PlayerWindow {
       nav: { ...this.nav },
       fullscreen: this.isAnyFullscreen(),
       toolbarRevealed: this.toolbarRevealed,
+      toolbarDocked: this.toolbarDocked,
     };
   }
 

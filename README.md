@@ -86,7 +86,7 @@ Toggle it with *⋯ → Block ads*. |
 | **Reliable sign-in** | If Google refuses sign-in inside the player ("This browser or app may not be secure"), FloatTube offers **Sign in with Microsoft Edge**. You sign in in a private Edge window as usual, and your YouTube sign-in is copied into the player automatically. Passkey and Windows Hello prompts are turned off, so sign-in always uses your password. |
 | **Full YouTube** | The official site: search, sign-in, playlists, captions, speed and recommendations. Sign-in persists between launches. |
 | **Opacity** | Slider, mouse wheel or `Ctrl+Alt+↑/↓`. **Opaque on hover** makes the window solid while the cursor is over it. |
-| **Auto-hide toolbar** | Hides the toolbar until you move the cursor to the top edge. |
+| **Auto-hide toolbar** | Hides the toolbar until you move the cursor to the top edge. It stays visible for a few seconds while a page loads, which YouTube's player needs. |
 | **Global hotkey** | `Ctrl+Shift+Y` shows or hides the player from any app. |
 | **Tray icon** | Left-click shows or hides the player. Right-click opens play/pause and all settings. |
 | **Remembers placement** | Window size and position are restored, and the window is moved back on screen if its monitor is gone. |
@@ -204,7 +204,7 @@ floattube/
 - YouTube runs in a **sandboxed `<webview>`** with its own persistent session (`persist:youtube`). Its preferences are locked in `will-attach-webview`, so it can never get Node.js, and the only preload it gets is FloatTube's own small page preload.
 - **Navigation policy:** only `youtube.com`, `youtu.be` and Google sign-in domains load inside the player. Every other link opens in your default browser (only `http`/`https`), and YouTube's `/redirect?q=` wrappers are unwrapped first. No popup window is ever created.
 - **Permissions** are deny-by-default. The page can only use fullscreen, clipboard write (for the share dialog), keyboard lock, encrypted media and the storage access needed for sign-in. Camera, microphone, location and notifications are blocked.
-- **Google sign-in inside the player:** Google blocks sign-in from browsers built into apps ("This browser or app may not be secure"). The check is risk-based, so nothing inside an app passes it every time. FloatTube gives it the best chance by presenting a consistent Firefox identity:
+- **Google sign-in inside the player:** Google blocks sign-in from browsers built into apps ("This browser or app may not be secure"). The check is risk-based, so nothing inside an app passes it every time. FloatTube gives it the best chance by presenting a consistent Firefox identity on Google's sign-in pages only. YouTube always sees the real Chromium identity, because its player stops with "Something went wrong" when the two don't match:
   - a Firefox User-Agent whose version tracks the current release, with the Chromium Client Hint headers removed;
   - a small page preload that deletes the Chromium-only APIs (`navigator.userAgentData`, and `window.chrome` on Google pages) before any page script runs. It deletes rather than fakes, so nothing can be detected as tampering.
 - **Sign in with Microsoft Edge (fallback):** FloatTube starts Edge (or Chrome or Brave) with a **fresh, temporary profile** and opens Google's YouTube sign-in page. You sign in there yourself.

@@ -49,7 +49,7 @@
     }
 
     app.classList.toggle('is-loading', !!nav.loading && !nav.error);
-    app.classList.toggle('autohide', settings.autoHideToolbar);
+    app.classList.toggle('autohide', settings.autoHideToolbar && !state.toolbarDocked);
     app.classList.toggle('fullscreen', !!state.fullscreen);
     if (!settings.autoHideToolbar) app.classList.remove('revealed');
 

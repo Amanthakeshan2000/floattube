@@ -32,6 +32,12 @@ function isYouTubeUrl(url) {
   return !!u && u.protocol === 'https:' && YOUTUBE_HOST.test(u.hostname);
 }
 
+/** True for Google's sign-in pages, which need a different browser identity (see security.js). */
+function isSignInUrl(url) {
+  const u = parse(url);
+  return !!u && u.protocol === 'https:' && /^accounts\.google\.(com|[a-z]{2,3})(\.[a-z]{2})?$/i.test(u.hostname);
+}
+
 /** Only plain web links may be passed to the OS shell. */
 function isSafeExternalUrl(url) {
   const u = parse(url);
@@ -90,6 +96,7 @@ function buildShareUrl(videoId, seconds = 0) {
 module.exports = {
   isInAppUrl,
   isYouTubeUrl,
+  isSignInUrl,
   isSafeExternalUrl,
   unwrapRedirect,
   normalizeUserUrl,

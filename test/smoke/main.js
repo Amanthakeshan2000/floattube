@@ -31,7 +31,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 setTimeout(() => {
   console.error('SMOKE TIMEOUT');
   app.exit(2);
-}, 90_000);
+}, 120_000);
 
 app.on('browser-window-created', (_e, win) => {
   win.webContents.on('did-attach-webview', (_ev, guest) => {
@@ -52,6 +52,8 @@ async function run(win, guest) {
   check('always on top by default', win.isAlwaysOnTop());
   check('YouTube loaded in guest', /youtube\.com/.test(guest.getURL()), guest.getURL());
   check('user agent has no Electron token', !/Electron|floattube/i.test(guest.getUserAgent()), guest.getUserAgent());
+
+  check('YouTube sees the real engine, not Firefox', /Chrome\//.test(guest.getUserAgent()) && !/Firefox/.test(guest.getUserAgent()));
 
   // A fresh profile may bounce through Google's passive sign-in check first.
   for (let i = 0; i < 30 && guest.isLoading(); i++) await wait(500);
@@ -218,6 +220,12 @@ async function run(win, guest) {
   );
   const revealedAtFirst = await js(`document.getElementById('app').classList.contains('revealed')`);
   check('auto-hide shows toolbar briefly on enable', revealedAtFirst === true);
+  // The toolbar stays docked while a page loads (YouTube's player needs it), then hides.
+  player.dockToolbar();
+  await wait(200);
+  check('toolbar stays docked while a page loads', !(await js(`document.getElementById('app').classList.contains('autohide')`)));
+  player.undockToolbarSoon();
+  for (let i = 0; i < 40 && player.toolbarDocked; i++) await wait(500);
   await wait(2800); // cursor is not over the window in CI-like runs
   const autoState = await js(`({ cls: document.getElementById('app').className,
       region: getComputedStyle(document.getElementById('toolbar')).webkitAppRegion,

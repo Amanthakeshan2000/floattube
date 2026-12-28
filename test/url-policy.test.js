@@ -5,12 +5,28 @@ const assert = require('node:assert/strict');
 const {
   isInAppUrl,
   isYouTubeUrl,
+  isSignInUrl,
   isSafeExternalUrl,
   unwrapRedirect,
   normalizeUserUrl,
   getVideoId,
   buildShareUrl,
 } = require('../src/main/url-policy');
+
+test('isSignInUrl matches only Google sign-in pages, never YouTube', () => {
+  assert.equal(isSignInUrl('https://accounts.google.com/ServiceLogin?service=youtube'), true);
+  assert.equal(isSignInUrl('https://accounts.google.co.uk/signin'), true);
+  for (const no of [
+    'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+    'https://accounts.youtube.com/accounts/SetSID',
+    'https://www.google.com/',
+    'https://accounts.google.com.evil.example/x/',
+    'http://accounts.google.com/',
+    'nonsense',
+  ]) {
+    assert.equal(isSignInUrl(no), false, no);
+  }
+});
 
 test('isInAppUrl allows YouTube and Google sign-in over https only', () => {
   for (const ok of [

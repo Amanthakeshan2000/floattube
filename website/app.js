@@ -1,6 +1,6 @@
 'use strict';
 // Keeps the download buttons on the newest GitHub release and shows the star count.
-// Works without it too: the page ships with v1.3.0 links as a fallback.
+// Works without it too: the page ships with v1.3.1 links as a fallback.
 (() => {
   const REPO = 'Amanthakeshan2000/floattube';
   const $$ = (sel) => document.querySelectorAll(sel);

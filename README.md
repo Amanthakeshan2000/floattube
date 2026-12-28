@@ -14,10 +14,10 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Amanthakeshan2000/floattube/releases/download/v1.3.0/FloatTube-Setup-1.3.0.exe">
+  <a href="https://github.com/Amanthakeshan2000/floattube/releases/download/v1.3.1/FloatTube-Setup-1.3.1.exe">
     <img src="https://img.shields.io/badge/Download-Windows%20Installer%20(.exe)-0078D6?style=for-the-badge&logo=windows&logoColor=white" alt="Download the Windows installer" />
   </a>
-  <a href="https://github.com/Amanthakeshan2000/floattube/releases/download/v1.3.0/FloatTube-Portable-1.3.0.exe">
+  <a href="https://github.com/Amanthakeshan2000/floattube/releases/download/v1.3.1/FloatTube-Portable-1.3.1.exe">
     <img src="https://img.shields.io/badge/Download-Portable%20(.exe)-555555?style=for-the-badge&logo=windows&logoColor=white" alt="Download the portable version" />
   </a>
 </p>
@@ -54,13 +54,13 @@ FloatTube gives you a **YouTube Premium–style** viewing experience on your des
 
 | File | Description |
 |---|---|
-| **[FloatTube-Setup-1.3.0.exe](https://github.com/Amanthakeshan2000/floattube/releases/download/v1.3.0/FloatTube-Setup-1.3.0.exe)** | **Recommended.** The standard Windows installer. It adds Start Menu and desktop shortcuts and can be uninstalled from *Settings → Apps*. |
-| [FloatTube-Portable-1.3.0.exe](https://github.com/Amanthakeshan2000/floattube/releases/download/v1.3.0/FloatTube-Portable-1.3.0.exe) | Runs without installing. Keep it in any folder or on a USB drive. |
+| **[FloatTube-Setup-1.3.1.exe](https://github.com/Amanthakeshan2000/floattube/releases/download/v1.3.1/FloatTube-Setup-1.3.1.exe)** | **Recommended.** The standard Windows installer. It adds Start Menu and desktop shortcuts and can be uninstalled from *Settings → Apps*. |
+| [FloatTube-Portable-1.3.1.exe](https://github.com/Amanthakeshan2000/floattube/releases/download/v1.3.1/FloatTube-Portable-1.3.1.exe) | Runs without installing. Keep it in any folder or on a USB drive. |
 
 All versions and release notes are on the [Releases page](https://github.com/Amanthakeshan2000/floattube/releases).
 
 **Install:**
-1. Download **FloatTube-Setup-1.3.0.exe** and run it.
+1. Download **FloatTube-Setup-1.3.1.exe** and run it.
 2. If Windows SmartScreen shows *"Windows protected your PC"*, click **More info → Run anyway**. This appears because the app isn't code-signed; the source code is all here.
 3. Choose an install folder and finish. FloatTube opens in the bottom-right corner of your screen.
 
